@@ -8,7 +8,7 @@ Presentación interactiva para la charla remota sobre **IBM Bob** y **watsonx** 
 
 ## Ver la presentación
 
-👉 **[Abrir presentación en GitHub Pages](https://[tu-usuario].github.io/[nombre-repo]/)**
+👉 **[Abrir presentación en GitHub Pages](https://mercadoalex.github.io/ibm-ecuador-hackathon/)**
 
 ## Navegación
 
@@ -38,19 +38,15 @@ Presentación interactiva para la charla remota sobre **IBM Bob** y **watsonx** 
 ## Despliegue en GitHub Pages
 
 ```bash
-# 1. Crea el repositorio en GitHub (público)
-# 2. Sube los archivos
-git init
-git add .
-git commit -m "feat: presentación IBM Bob & watsonx Ecuador Hackathon"
-git remote add origin https://github.com/[tu-usuario]/[nombre-repo].git
-git push -u origin main
+# Ya desplegado en:
+# https://github.com/mercadoalex/ibm-ecuador-hackathon
 
-# 3. Activa GitHub Pages:
-#    Settings → Pages → Source: "Deploy from branch" → main / (root) → Save
+# Activa GitHub Pages:
+# Settings → Pages → Source: "Deploy from branch" → main / (root) → Save
 ```
 
-La presentación estará disponible en `https://[tu-usuario].github.io/[nombre-repo]/` en ~1 minuto.
+La presentación está disponible en:
+**https://mercadoalex.github.io/ibm-ecuador-hackathon/**
 
 ## Tecnología
 
