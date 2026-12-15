@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBM Bob & watsonx — Hackathon Ecuador 2026</title>
+  <meta name="description" content="Charla remota sobre IBM Bob y watsonx para la comunidad tecnológica de Ecuador. Hackathon Ecuador 2026." />
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #161616;
+      --bg2:       #262626;
+      --bg3:       #393939;
+      --border:    #525252;
+      --text:      #f4f4f4;
+      --muted:     #a8a8a8;
+      --dim:       #6f6f6f;
+      --blue:      #0f62fe;
+      --blue-lt:   #4589ff;
+      --blue-dim:  #d0e2ff;
+      --purple:    #8a3ffc;
+      --teal:      #007d79;
+      --teal-lt:   #3ddbd9;
+      --yellow:    #f1c21b;
+      --red:       #da1e28;
+      --green:     #24a148;
+      --white:     #ffffff;
+    }
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    /* ── Deck container ───────────────────────────────────────── */
+    #deck {
+      width: 100vw; height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Slides ───────────────────────────────────────────────── */
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      padding: 3.5rem 4.5rem;
+      background: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(60px);
+      transition: opacity .38s cubic-bezier(.4,0,.2,1),
+                  transform .38s cubic-bezier(.4,0,.2,1);
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1; pointer-events: all;
+      transform: translateX(0);
+    }
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ── Typography ───────────────────────────────────────────── */
+    .eyebrow {
+      font-size: .78rem; letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--purple); margin-bottom: .6rem;
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.1; }
+    h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.15; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: .4rem; }
+    p, li { font-size: clamp(.92rem, 1.6vw, 1.1rem); line-height: 1.65; color: var(--muted); }
+    strong { color: var(--text); }
+    .accent { color: var(--purple); }
+    .blue   { color: var(--blue-lt); }
+    .teal   { color: var(--teal-lt); }
+    .yellow { color: var(--yellow); }
+
+    /* ── Slide number ─────────────────────────────────────────── */
+    .slide-num {
+      position: absolute; top: 1.2rem; right: 2rem;
+      font-size: .75rem; color: var(--dim); letter-spacing: .06em;
+    }
+
+    /* ── Top bar accent line ──────────────────────────────────── */
+    .slide::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--purple) 60%, transparent 100%);
+    }
+
+    /* ── Cards / grid ─────────────────────────────────────────── */
+    .grid { display: grid; gap: 1rem; flex: 1; }
+    .g2   { grid-template-columns: 1fr 1fr; }
+    .g3   { grid-template-columns: 1fr 1fr 1fr; }
+    .g3-left { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.4rem 1.6rem;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .card.blue-card   { background: #001d6c; border-color: var(--blue); }
+    .card.teal-card   { background: #022b30; border-color: var(--teal); }
+    .card.purple-card { background: #1c0f30; border-color: var(--purple); }
+    .card.yellow-card { background: #231200; border-color: var(--yellow); }
+
+    .card .icon { font-size: 1.6rem; margin-bottom: .3rem; }
+    .card h3 { font-size: 1rem; }
+    .card p  { font-size: .88rem; }
+
+    /* ── Slide 1: cover ───────────────────────────────────────── */
+    #s1 {
+      background: var(--bg);
+      justify-content: flex-end;
+      padding-bottom: 4rem;
+    }
+    #s1 .cover-title {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 700; line-height: 1;
+      color: var(--white);
+      margin-bottom: .8rem;
+    }
+    #s1 .cover-title span { color: var(--blue-lt); }
+    #s1 .cover-sub {
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      color: var(--muted); margin-bottom: 2rem; max-width: 36rem;
+    }
+    #s1 .cover-meta {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+    }
+    #s1 .tag {
+      border: 1px solid var(--border);
+      padding: .35rem .9rem;
+      font-size: .8rem; color: var(--dim);
+      border-radius: 100px;
+    }
+    .cover-bg-text {
+      position: absolute; right: -2rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: clamp(8rem, 20vw, 18rem);
+      font-weight: 800;
+      color: rgba(15,98,254,.06);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── Slide 3: watsonx 3 boxes ─────────────────────────────── */
+    .wx-box {
+      flex: 1; border-radius: 2px; padding: 1.6rem;
+      display: flex; flex-direction: column; gap: .6rem;
+    }
+    .wx-box h3 { font-size: 1.1rem; font-weight: 700; }
+    .wx-box p  { font-size: .9rem; color: rgba(255,255,255,.7); }
+
+    /* ── Slide 4: flow diagram ────────────────────────────────── */
+    .flow {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; flex: 1; margin-top: 1rem;
+    }
+    .flow-box {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center;
+      padding: 1.2rem 1.4rem;
+      border-radius: 2px;
+      min-width: 10rem;
+    }
+    .flow-box .fb-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .flow-box .fb-title { font-size: .95rem; font-weight: 700; }
+    .flow-box .fb-sub   { font-size: .78rem; color: rgba(255,255,255,.65); margin-top: .25rem; }
+    .flow-arrow {
+      font-size: 1.8rem; color: var(--dim); padding: 0 .4rem;
+      flex-shrink: 0;
+    }
+    .flow-bottom {
+      background: var(--purple);
+      border-radius: 2px; padding: 1rem 2rem;
+      text-align: center; margin-top: 1.4rem;
+    }
+    .flow-bottom h3 { font-size: 1rem; color: #fff; }
+    .flow-bottom p  { font-size: .82rem; color: rgba(255,255,255,.7); }
+
+    /* ── Slide 6: demo ────────────────────────────────────────── */
+    .prompt-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--yellow);
+      border-radius: 2px;
+      padding: 1.2rem 1.6rem;
+      font-family: 'IBM Plex Mono', 'Fira Code', monospace;
+      font-size: clamp(.82rem, 1.4vw, .98rem);
+      color: var(--yellow);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+    .prompt-box .prompt-label {
+      font-size: .7rem; color: var(--dim); letter-spacing: .1em;
+      text-transform: uppercase; margin-bottom: .5rem;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    }
+    .steps-row {
+      display: flex; gap: .8rem; flex: 1;
+    }
+    .step-item {
+      flex: 1; background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px; padding: 1rem;
+      display: flex; flex-direction: column; gap: .4rem;
+    }
+    .step-num {
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .step-item p { font-size: .82rem; }
+    .step-item:nth-child(1) { border-top: 3px solid var(--blue); }
+    .step-item:nth-child(1) .step-num { color: var(--blue-lt); }
+    .step-item:nth-child(2) { border-top: 3px solid var(--teal); }
+    .step-item:nth-child(2) .step-num { color: var(--teal-lt); }
+    .step-item:nth-child(3) { border-top: 3px solid var(--purple); }
+    .step-item:nth-child(3) .step-num { color: var(--purple); }
+
+    /* ── Slide 8: governance ──────────────────────────────────── */
+    .gov-row {
+      display: flex; gap: 1rem; flex: 1; margin-top: .5rem;
+    }
+    .gov-card {
+      flex: 1; background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px; padding: 1.4rem;
+    }
+    .gov-card .gc-icon { font-size: 2rem; margin-bottom: .6rem; }
+    .gov-card h3 { font-size: 1rem; margin-bottom: .4rem; }
+    .gov-card p  { font-size: .86rem; }
+
+    /* ── Slide 9: steps ───────────────────────────────────────── */
+    .start-steps {
+      display: flex; gap: 0; flex: 1; margin-top: .5rem;
+    }
+    .start-step {
+      flex: 1; padding: 1.6rem 1.4rem;
+      display: flex; flex-direction: column; gap: .5rem;
+      position: relative;
+    }
+    .start-step::after {
+      content: '→';
+      position: absolute; right: -1px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.4rem; color: var(--dim);
+      z-index: 2;
+    }
+    .start-step:last-child::after { display: none; }
+    .start-step:nth-child(1) { background: #001d6c; }
+    .start-step:nth-child(2) { background: #022b30; }
+    .start-step:nth-child(3) { background: #1c0f30; }
+    .start-step:nth-child(4) { background: #2a1f00; }
+    .step-label {
+      font-size: .68rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .start-step h3 { font-size: 1rem; color: #fff; }
+    .start-step p  { font-size: .82rem; }
+    .start-step a  { color: var(--blue-lt); font-size: .82rem; word-break: break-all; }
+
+    /* ── Slide 10: close ──────────────────────────────────────── */
+    #s10 { background: var(--blue); justify-content: center; }
+    #s10::before { background: rgba(255,255,255,.2); }
+    #s10 h1 { font-size: clamp(3rem, 6vw, 5rem); color: #fff; margin-bottom: 1rem; }
+    #s10 .close-sub { font-size: 1.3rem; color: var(--blue-dim); margin-bottom: .5rem; }
+    #s10 .qa-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.25);
+      padding: .5rem 1.4rem; border-radius: 100px;
+      font-size: .9rem; color: #fff; margin: 1.2rem 0;
+    }
+    #s10 .links-row {
+      display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: .5rem;
+    }
+    #s10 .links-row a {
+      color: var(--blue-dim); font-size: .9rem;
+      text-decoration: none; border-bottom: 1px solid rgba(208,226,255,.3);
+      padding-bottom: 1px;
+    }
+    #s10 .links-row a:hover { color: #fff; border-color: #fff; }
+
+    /* ── Progress bar ─────────────────────────────────────────── */
+    #progress {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 3px; background: var(--bg3); z-index: 100;
+    }
+    #progress-bar {
+      height: 100%; background: var(--blue);
+      transition: width .35s ease;
+    }
+
+    /* ── Navigation ───────────────────────────────────────────── */
+    #nav {
+      position: fixed; bottom: 1.4rem; right: 1.8rem;
+      display: flex; gap: .6rem; z-index: 100;
+    }
+    .nav-btn {
+      width: 2.4rem; height: 2.4rem;
+      background: var(--bg2); border: 1px solid var(--border);
+      color: var(--text); font-size: 1rem;
+      cursor: pointer; border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .18s, border-color .18s;
+      user-select: none;
+    }
+    .nav-btn:hover { background: var(--bg3); border-color: var(--blue-lt); }
+    .nav-btn:disabled { opacity: .3; cursor: default; }
+
+    #slide-counter {
+      position: fixed; bottom: 1.65rem; right: 7.5rem;
+      font-size: .75rem; color: var(--dim); z-index: 100;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Keyboard hint ────────────────────────────────────────── */
+    #hint {
+      position: fixed; bottom: 1.65rem; left: 1.8rem;
+      font-size: .72rem; color: var(--dim); z-index: 100;
+    }
+    #hint kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 3px; padding: .1rem .35rem;
+      font-size: .68rem; background: var(--bg2); color: var(--muted);
+      font-family: inherit;
+    }
+
+    /* ── Fullscreen button ────────────────────────────────────── */
+    #fs-btn {
+      position: fixed; top: 1rem; right: 1.4rem;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--dim); font-size: .78rem;
+      padding: .3rem .7rem; cursor: pointer; border-radius: 2px; z-index: 100;
+      transition: color .18s, border-color .18s;
+    }
+    #fs-btn:hover { color: var(--text); border-color: var(--blue-lt); }
+
+    /* ── Responsive tweaks ────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .slide { padding: 2rem 1.6rem; }
+      .g2, .g3 { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+      .start-steps { flex-direction: column; }
+      .start-step::after { display: none; }
+      .steps-row { flex-direction: column; }
+      .gov-row   { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ── SLIDE 1: Cover ──────────────────────────────────────── -->
+  <section class="slide active" id="s1">
+    <div class="cover-bg-text">watsonx</div>
+    <div class="eyebrow">Hackathon Ecuador 2026 · Charla Remota · 15 min</div>
+    <div class="cover-title">IBM <span>Bob</span><br>&amp; watsonx</div>
+    <div class="cover-sub">Tu asistente de IA para código, datos y más — diseñado para developers como tú.</div>
+    <div class="cover-meta">
+      <span class="tag">🇪🇨 Comunidad Tecnológica de Ecuador</span>
+      <span class="tag">150 asistentes</span>
+      <span class="tag">Gratuito · Independiente</span>
+      <span class="tag"><a href="https://luma.com/jtwy6gjd" target="_blank" style="color:inherit;text-decoration:none;">luma.com/jtwy6gjd</a></span>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 2: Qué es Bob ────────────────────────────────── -->
+  <section class="slide" id="s2">
+    <span class="slide-num">01 / 09</span>
+    <div class="eyebrow">Introducción</div>
+    <h2 style="margin-bottom:1.2rem;">¿Qué es <span class="accent">IBM Bob</span>?</h2>
+    <div class="grid g2" style="align-items:start; gap:1.4rem;">
+      <div>
+        <p style="font-size:1.05rem; color:var(--text); margin-bottom:1rem;">
+          Bob es el <strong>asistente de IA de IBM</strong>, integrado en la plataforma de desarrollo. Habla tu idioma — literalmente.
+        </p>
+        <p style="margin-bottom:.8rem;">
+          Está diseñado para ayudar a programadores, analistas y equipos de TI a <strong>escribir código, explorar datos, automatizar tareas y aprender tecnologías IBM</strong> mediante lenguaje natural.
+        </p>
+        <p>
+          No necesitas ser experto. Si puedes describirlo, Bob puede ayudarte a construirlo.
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.8rem;">
+        <div class="card blue-card">
+          <div class="icon">💬</div>
+          <h3>Lenguaje natural</h3>
+          <p>Pregunta como en una conversación. No memorices comandos.</p>
+        </div>
+        <div class="card purple-card">
+          <div class="icon">🤖</div>
+          <h3>IA generativa (watsonx)</h3>
+          <p>Respuestas fundadas en modelos Granite y contexto de tu proyecto.</p>
+        </div>
+        <div class="card teal-card">
+          <div class="icon">📚</div>
+          <h3>Documentación en contexto</h3>
+          <p>Accede a docs IBM sin salir de tu flujo de trabajo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 3: Qué es watsonx ───────────────────────────── -->
+  <section class="slide" id="s3">
+    <span class="slide-num">02 / 09</span>
+    <div class="eyebrow">Plataforma</div>
+    <h2 style="margin-bottom:.4rem;">¿Qué es <span class="blue">watsonx</span>?</h2>
+    <p style="margin-bottom:1.2rem;">La plataforma de <strong>IA empresarial de IBM</strong>. Tres pilares que se complementan:</p>
+    <div style="display:flex; gap:1rem; flex:1;">
+      <div class="wx-box" style="background:#001d6c; border:1px solid var(--blue);">
+        <div style="font-size:2rem;">🧠</div>
+        <h3 style="color:var(--blue-lt);">watsonx.ai</h3>
+        <p>Estudio de modelos fundacionales y ML. Entrena, ajusta y despliega LLMs propios o de IBM (<strong>Granite</strong>) con control total.</p>
+      </div>
+      <div class="wx-box" style="background:#022b30; border:1px solid var(--teal);">
+        <div style="font-size:2rem;">🗄️</div>
+        <h3 style="color:var(--teal-lt);">watsonx.data</h3>
+        <p>Data lakehouse moderno. Consultas SQL sobre datos en la nube, on-premise o híbridos a escala sin mover los datos.</p>
+      </div>
+      <div class="wx-box" style="background:#1c0f30; border:1px solid var(--purple);">
+        <div style="font-size:2rem;">⚖️</div>
+        <h3 style="color:var(--purple);">watsonx.governance</h3>
+        <p>IA responsable. Gestión de sesgos, cumplimiento normativo y trazabilidad de modelos en producción.</p>
+      </div>
+    </div>
+    <div style="margin-top:1rem; padding:.8rem 1.2rem; background:var(--bg2); border:1px solid var(--border); border-radius:2px;">
+      <p style="font-size:.88rem;"><strong>Analogía rápida:</strong> Si Bob fuera un chef, <span class="blue">watsonx.ai</span> es la cocina con todos los ingredientes, <span class="teal">watsonx.data</span> es la despensa gigante y <span class="accent">watsonx.governance</span> es el inspector de calidad.</p>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 4: Arquitectura ─────────────────────────────── -->
+  <section class="slide" id="s4">
+    <span class="slide-num">03 / 09</span>
+    <div class="eyebrow">Arquitectura</div>
+    <h2 style="margin-bottom:1rem;">Bob &amp; watsonx — cómo trabajan juntos</h2>
+    <div class="flow">
+      <div class="flow-box" style="background:#262626; border:1px solid #525252;">
+        <div class="fb-icon">🧑‍💻</div>
+        <div class="fb-title">Tú</div>
+        <div class="fb-sub">Developer / estudiante<br>Pregunta en lenguaje natural</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:#001d6c; border:1px solid var(--blue);">
+        <div class="fb-icon">🤖</div>
+        <div class="fb-title" style="color:var(--blue-lt);">IBM Bob</div>
+        <div class="fb-sub">Asistente IA<br>Interpreta &amp; orquesta</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:#022b30; border:1px solid var(--teal);">
+        <div class="fb-icon">🗄️</div>
+        <div class="fb-title" style="color:var(--teal-lt);">watsonx.data</div>
+        <div class="fb-sub">Consulta datos &amp; SQL</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:#001d6c; border:1px solid var(--blue);">
+        <div class="fb-icon">🧠</div>
+        <div class="fb-title" style="color:var(--blue-lt);">watsonx.ai</div>
+        <div class="fb-sub">Modelos Granite LLM</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="background:#1c0f30; border:1px solid var(--purple);">
+        <div class="fb-icon">✅</div>
+        <div class="fb-title" style="color:#be95ff;">Respuesta</div>
+        <div class="fb-sub">Código · Explicación<br>Pipeline · Reporte</div>
+      </div>
+    </div>
+    <div class="flow-bottom" style="background:var(--bg2); border:1px solid var(--border);">
+      <p style="font-size:.88rem; color:var(--muted);">Todo ocurre en segundos. De la pregunta al prototipo sin cambiar de herramienta.</p>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 5: Capacidades ──────────────────────────────── -->
+  <section class="slide" id="s5">
+    <span class="slide-num">04 / 09</span>
+    <div class="eyebrow">Capacidades</div>
+    <h2 style="margin-bottom:1rem;">¿Qué puede hacer <span class="accent">Bob</span> por ti?</h2>
+    <div class="grid g2" style="flex:1;">
+      <div class="card">
+        <div class="icon">✍️</div>
+        <h3>Generar código</h3>
+        <p>Escribe, explica y refactoriza código en <strong>Python, Java, Node.js, SQL</strong> y más. También genera tests unitarios.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔍</div>
+        <h3>Explorar datos</h3>
+        <p>Haz preguntas sobre tus datasets. Bob usa <span class="teal">watsonx.data</span> para responder con SQL sin que lo escribas tú.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📖</div>
+        <h3>Documentación inteligente</h3>
+        <p>Resuelve dudas sobre APIs y plataformas IBM directamente en el contexto de tu proyecto — sin abrir 50 tabs.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛠️</div>
+        <h3>Automatizar tareas</h3>
+        <p>Crea pipelines, genera PRs, analiza logs, escribe Dockerfiles — con un solo prompt bien formulado.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 6: Demo ─────────────────────────────────────── -->
+  <section class="slide" id="s6">
+    <span class="slide-num">05 / 09</span>
+    <div class="eyebrow">Demo en vivo</div>
+    <h2 style="margin-bottom:.8rem;">Bob en acción — escenario hackathon</h2>
+    <div class="prompt-box">
+      <div class="prompt-label">▶ Prompt al asistente</div>
+      Quiero construir una API REST en Python que reciba datos de sensores<br>
+      IoT, los valide con Pydantic y los almacene en PostgreSQL.<br>
+      Genera la estructura del proyecto, el modelo de datos y los tests unitarios.
+    </div>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num">Paso 1</div>
+        <h3>Estructura del proyecto</h3>
+        <p>Bob genera el scaffolding completo: carpetas, <code style="font-size:.8rem;color:var(--yellow);">main.py</code>, <code style="font-size:.8rem;color:var(--yellow);">requirements.txt</code>, Dockerfile.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">Paso 2</div>
+        <h3>Modelo de datos</h3>
+        <p>Escribe el modelo Pydantic con validaciones de tipo, rangos y campos obligatorios para cada sensor.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">Paso 3</div>
+        <h3>Tests automáticos</h3>
+        <p>Genera los tests con <code style="font-size:.8rem;color:var(--yellow);">pytest</code> para los endpoints, incluyendo casos borde y mocks de la DB.</p>
+      </div>
+    </div>
+    <p style="margin-top:.8rem; color:var(--purple); font-weight:600; font-size:.95rem;">⚡ De 0 a prototipo funcional en minutos, no en horas.</p>
+  </section>
+
+  <!-- ── SLIDE 7: Casos de uso ─────────────────────────────── -->
+  <section class="slide" id="s7">
+    <span class="slide-num">06 / 09</span>
+    <div class="eyebrow">Aplicaciones reales</div>
+    <h2 style="margin-bottom:1rem;">Casos de uso para <span class="accent">Ecuador</span></h2>
+    <div class="grid g2" style="flex:1;">
+      <div class="card">
+        <div class="icon">🏥</div>
+        <h3>Salud</h3>
+        <p>Análisis de datos de pacientes con SQL natural. Genera reportes de riesgo epidemiológico sin escribir una sola consulta.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌾</div>
+        <h3>Agro / Medio ambiente</h3>
+        <p>Pipelines de datos de sensores de suelo. Bob sugiere el modelo de ML más adecuado para predicción de cosecha.</p>
+      </div>
+      <div class="card">
+        <div class="icon">💳</div>
+        <h3>Fintech</h3>
+        <p>Detección de fraude: Bob explica el modelo, ajusta el threshold y genera el reporte de cumplimiento regulatorio.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎓</div>
+        <h3>Educación</h3>
+        <p>Tutor de código personalizado. Bob explica conceptos complejos adaptados al nivel del estudiante — de colegio a universidad.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 8: Gobernanza ───────────────────────────────── -->
+  <section class="slide" id="s8">
+    <span class="slide-num">07 / 09</span>
+    <div class="eyebrow">IA Responsable</div>
+    <h2 style="margin-bottom:.4rem;">watsonx<span class="accent">.governance</span></h2>
+    <p style="margin-bottom:.8rem; font-size:1rem;">Construir con IA no es solo <em>"que funcione"</em> — es que funcione de forma <strong>justa, explicable y auditable.</strong></p>
+    <div class="gov-row">
+      <div class="gov-card">
+        <div class="gc-icon">🔍</div>
+        <h3>Explicabilidad</h3>
+        <p>Entiendes <strong>POR QUÉ</strong> el modelo tomó una decisión, no solo qué decidió. Fundamental para sistemas de alto impacto.</p>
+      </div>
+      <div class="gov-card">
+        <div class="gc-icon">⚖️</div>
+        <h3>Equidad</h3>
+        <p>Detecta y mitiga <strong>sesgos en datos de entrenamiento</strong> antes del despliegue en producción.</p>
+      </div>
+      <div class="gov-card">
+        <div class="gc-icon">📋</div>
+        <h3>Cumplimiento</h3>
+        <p>Auditoría automática de modelos alineada a regulaciones internacionales y locales (GDPR, ISO 42001).</p>
+      </div>
+    </div>
+    <div style="margin-top:.8rem; padding:.9rem 1.4rem; border-left:3px solid var(--purple); background:var(--bg2);">
+      <p style="font-size:.95rem; font-style:italic;">"La IA más poderosa es la que puedes <strong>explicarle a tu usuario.</strong>"</p>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 9: Cómo empezar ─────────────────────────────── -->
+  <section class="slide" id="s9">
+    <span class="slide-num">08 / 09</span>
+    <div class="eyebrow">Acción</div>
+    <h2 style="margin-bottom:.8rem;">Cómo empezar <span class="accent">hoy</span></h2>
+    <div class="start-steps">
+      <div class="start-step">
+        <span class="step-label">Paso 1</span>
+        <h3>Accede a IBM Bob</h3>
+        <p>Entra con tu IBM ID</p>
+        <a href="https://ibm.com/bob" target="_blank">ibm.com/bob</a>
+      </div>
+      <div class="start-step">
+        <span class="step-label">Paso 2</span>
+        <h3>Prueba un prompt</h3>
+        <p>Usa el escenario de hoy como punto de partida en tu proyecto del hackathon</p>
+      </div>
+      <div class="start-step">
+        <span class="step-label">Paso 3</span>
+        <h3>Explora watsonx.ai</h3>
+        <p>Cuenta gratuita disponible</p>
+        <a href="https://ibm.com/watsonx" target="_blank">ibm.com/watsonx</a>
+      </div>
+      <div class="start-step">
+        <span class="step-label">Paso 4</span>
+        <h3>¡Construye y comparte! 🚀</h3>
+        <p>Muestra lo que lograste en el hackathon</p>
+        <a href="https://luma.com/jtwy6gjd" target="_blank">luma.com/jtwy6gjd</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 10: Cierre ──────────────────────────────────── -->
+  <section class="slide" id="s10">
+    <span class="slide-num" style="color:rgba(255,255,255,.4);">09 / 09</span>
+    <h1>¡Gracias! 🇪🇨</h1>
+    <div class="close-sub">¡Construyan el futuro de Ecuador con IA!</div>
+    <div class="qa-badge">💬 10 minutos de Preguntas &amp; Respuestas</div>
+    <div class="links-row">
+      <a href="https://ibm.com/bob" target="_blank">IBM Bob → ibm.com/bob</a>
+      <a href="https://ibm.com/watsonx" target="_blank">watsonx → ibm.com/watsonx</a>
+      <a href="https://luma.com/jtwy6gjd" target="_blank">Evento → luma.com/jtwy6gjd</a>
+    </div>
+  </section>
+
+</div><!-- /deck -->
+
+<!-- ── UI chrome ──────────────────────────────────────────────── -->
+<div id="progress"><div id="progress-bar"></div></div>
+
+<button id="fs-btn" title="Pantalla completa">⛶ Fullscreen</button>
+
+<div id="hint">
+  <kbd>←</kbd> <kbd>→</kbd> navegar &nbsp;·&nbsp; <kbd>F</kbd> fullscreen &nbsp;·&nbsp; <kbd>Esc</kbd> salir
+</div>
+
+<div id="slide-counter">1 / 10</div>
+
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" disabled title="Anterior">&#8592;</button>
+  <button class="nav-btn" id="btn-next" title="Siguiente">&#8594;</button>
+</div>
+
+<script>
+  (() => {
+    const slides   = Array.from(document.querySelectorAll('.slide'));
+    const total    = slides.length;
+    const bar      = document.getElementById('progress-bar');
+    const counter  = document.getElementById('slide-counter');
+    const btnPrev  = document.getElementById('btn-prev');
+    const btnNext  = document.getElementById('btn-next');
+    let current    = 0;
+    let animating  = false;
+
+    function goTo(next) {
+      if (next === current || animating) return;
+      if (next < 0 || next >= total) return;
+      animating = true;
+
+      const prev = current;
+      slides[prev].classList.add('exit');
+      slides[next].classList.add('active');
+
+      setTimeout(() => {
+        slides[prev].classList.remove('active', 'exit');
+        slides[next].style.transform = '';
+        animating = false;
+      }, 400);
+
+      current = next;
+      update();
+    }
+
+    function update() {
+      const pct = ((current) / (total - 1)) * 100;
+      bar.style.width = pct + '%';
+      counter.textContent = (current + 1) + ' / ' + total;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === total - 1;
+    }
+
+    // keyboard
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ')  goTo(current + 1);
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     goTo(current - 1);
+      if (e.key === 'f' || e.key === 'F') toggleFS();
+      if (e.key === 'Home') goTo(0);
+      if (e.key === 'End')  goTo(total - 1);
+    });
+
+    // buttons
+    btnNext.addEventListener('click', () => goTo(current + 1));
+    btnPrev.addEventListener('click', () => goTo(current - 1));
+
+    // touch swipe
+    let tx = 0;
+    document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend',   e => {
+      const dx = tx - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 40) goTo(current + (dx > 0 ? 1 : -1));
+    });
+
+    // click on right/left half
+    document.getElementById('deck').addEventListener('click', e => {
+      const half = window.innerWidth / 2;
+      goTo(current + (e.clientX > half ? 1 : -1));
+    });
+
+    // fullscreen
+    function toggleFS() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    document.getElementById('fs-btn').addEventListener('click', toggleFS);
+
+    update();
+  })();
+</script>
+</body>
+</html>
